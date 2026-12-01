@@ -35,6 +35,12 @@ namespace RIoT2.Core
         /// <summary>The orchestrator path an OAuth provider redirects the browser to after a device sign-in (Core 2.4.0).</summary>
         public static readonly string ApiOAuthCallbackPath = "/api/oauth/callback";
 
+        /// <summary>The node endpoint that lists the node's documents folder (Core 2.5.0).</summary>
+        public static readonly string ApiNodeDocumentsUrl = "/api/node/documents";
+
+        /// <summary>The node endpoint template that downloads a document by name (Core 2.5.0).</summary>
+        public static readonly string ApiNodeDocumentUrl = "/api/node/documents/{name}";
+
         /// <summary>The API endpoint template for triggering a workflow.</summary>
         public static readonly string ApiWorkflowTriggerUrl = "/riot/trigger/{id}";
 

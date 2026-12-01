@@ -1,0 +1,14 @@
+[
+  {
+    "name": "charging-2026-11-0123abcd.pdf",
+    "size": 48213,
+    "modified": "2026-12-03T06:00:02+00:00",
+    "contentType": "application/pdf"
+  },
+  {
+    "name": "charging-2026-11-0123abcd.csv",
+    "size": 30517,
+    "modified": "2026-12-03T06:00:01+00:00",
+    "contentType": "text/csv"
+  }
+]

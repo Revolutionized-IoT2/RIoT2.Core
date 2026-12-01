@@ -6,8 +6,17 @@ the NuGet package to GitHub Packages. Versions without a tag were only packed lo
 
 ## [Unreleased]
 
-Planned as 2.4.2.
+Planned as 2.5.0. Node documents ([ADR 0023](https://github.com/Revolutionized-IoT2/.github/blob/main/docs/adr/0023-node-documents.md)):
+devices write files such as reports into the node's documents folder, the node serves them, and the orchestrator
+passes them on to the UI. Additive: existing golden files are unchanged.
 
+- Added (`Contracts`): `NodeDocument` (`name`, `size`, `modified`, `contentType`), a contract root type, and the node
+  URLs `Constants.ApiNodeDocumentsUrl` (`/api/node/documents`) and `ApiNodeDocumentUrl` (`/api/node/documents/{name}`).
+- Added (`Contracts`): `Utils.NodeDocuments`: the folder (`Data/documents`), `IsValidName` (1-128 ASCII letters,
+  digits, `.`, `_`, `-`, starting with a letter or digit, no `..`; the same on Windows and Linux), `GetPath`,
+  `GetContentType` and `List`.
+
+## [2.4.2] - 2026-11-14
 - Fixed (`Mqtt`): `MqttClient.ConnectedAsync` handlers ran before the broker had acknowledged the client's
   subscriptions, and on the first connection MQTTnet 4.3's managed client even published their messages before it
   subscribed. A service that announces itself on connect could miss the answer: the orchestrator could miss a

@@ -1287,6 +1287,37 @@
         "deviceConfigurations"
       ]
     },
+    "NodeDocument": {
+      "title": "NodeDocument",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "size": {
+          "type": "integer"
+        },
+        "modified": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "contentType": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "size",
+        "modified",
+        "contentType"
+      ]
+    },
     "NodeOnlineMessage": {
       "title": "NodeOnlineMessage",
       "type": "object",

@@ -65,7 +65,8 @@ namespace RIoT2.Core.Schema
             typeof(ForecastSummary),
             typeof(DeviceAuthorizationStart),
             typeof(DeviceAuthorizationStartResult),
-            typeof(DeviceAuthorizationCompletion)
+            typeof(DeviceAuthorizationCompletion),
+            typeof(NodeDocument)
         };
 
         // Written without nulls somewhere: the MQTT messages (Json.SerializeIgnoreNulls) and the

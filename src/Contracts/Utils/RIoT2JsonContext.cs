@@ -41,6 +41,8 @@ namespace RIoT2.Core.Utils
     [JsonSerializable(typeof(DeviceAuthorizationStart))]
     [JsonSerializable(typeof(DeviceAuthorizationStartResult))]
     [JsonSerializable(typeof(DeviceAuthorizationCompletion))]
+    [JsonSerializable(typeof(NodeDocument))]
+    [JsonSerializable(typeof(List<NodeDocument>))]
     public partial class RIoT2JsonContext : JsonSerializerContext
     {
     }
