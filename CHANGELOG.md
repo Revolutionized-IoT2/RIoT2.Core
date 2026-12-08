@@ -6,7 +6,17 @@ the NuGet package to GitHub Packages. Versions without a tag were only packed lo
 
 ## [Unreleased]
 
-Planned as 2.5.0. Node documents ([ADR 0023](https://github.com/Revolutionized-IoT2/.github/blob/main/docs/adr/0023-node-documents.md)):
+## [2.5.1] - 2026-12-08
+
+- Fixed (`Contracts`): `LenientStringConverter` did not override `ReadAsPropertyName` and `WriteAsPropertyName`, so
+  deserializing or serializing a `Dictionary<string, TValue>` (such as `ValueSchema.Properties` on a stored
+  `NodeDeviceConfiguration`, or `DeviceParameters`) threw `NotSupportedException` when `RIoT2JsonContext` resolved
+  the dictionary before reflection. Both methods are now overridden, applying `DictionaryKeyPolicy` on write to keep
+  the wire format and configuration hashes unchanged.
+
+## [2.5.0] - 2026-12-01
+
+Node documents ([ADR 0023](https://github.com/Revolutionized-IoT2/.github/blob/main/docs/adr/0023-node-documents.md)):
 devices write files such as reports into the node's documents folder, the node serves them, and the orchestrator
 passes them on to the UI. Additive: existing golden files are unchanged.
 

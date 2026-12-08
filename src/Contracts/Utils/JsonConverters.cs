@@ -161,6 +161,17 @@ namespace RIoT2.Core.Utils
         {
             writer.WriteStringValue(value);
         }
+
+        // Dictionary<string, TValue> keys go through the registered string converter (including in
+        // source-generated RIoT2JsonContext metadata). Apply DictionaryKeyPolicy as System.Text.Json's
+        // built-in StringConverter does.
+        public override string ReadAsPropertyName(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
+            reader.GetString() ?? throw new JsonException("Unexpected null property name.");
+
+        public override void WriteAsPropertyName(Utf8JsonWriter writer, string value, JsonSerializerOptions options)
+        {
+            writer.WritePropertyName(options.DictionaryKeyPolicy?.ConvertName(value) ?? value);
+        }
     }
 
     /// <summary>Accepts "true"/"false" strings and numbers (non-zero is true), as Newtonsoft did.</summary>
