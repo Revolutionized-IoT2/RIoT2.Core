@@ -23,6 +23,8 @@ last one. Health events, logs and restart (I67). Additive: existing golden files
   `failedDevices` (`NodeConfigurationStatus.Recovered`).
 - Added (`Hosting`): `LogBuffer`, the last 200 distinct warnings and errors, registered by `AddRIoT2Logging`.
 - Changed (`Node`): device calls run in a `DeviceId` log scope, which the text log shows.
+- Security: `System.Text.Json` 10.0.16 (GHSA-jhxf-6qff-p2jg, GHSA-mr7c-36pq-2g89).
+- Updated: the other .NET packages to 10.0.16, OpenTelemetry to 1.22.0 and Quartz to 3.22.17.
 - Changed (`Node`): `DeviceSchedulerService` skips the scheduled refresh of a device that isn't running, and logs a
   failed refresh (it was only caught by Quartz).
 
