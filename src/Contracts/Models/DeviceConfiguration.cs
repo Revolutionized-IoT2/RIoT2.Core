@@ -43,5 +43,12 @@ namespace RIoT2.Core.Models
         /// </summary>
         [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public DeviceAuthorization? Authorization { get; set; }
+
+        /// <summary>
+        /// Optional (Core 2.6.0): the seconds before each automatic retry when the device fails, so the list's length
+        /// is the number of retries. Empty turns retries off; <c>null</c> (omitted) uses the node's default.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public List<int>? RetryDelaysSeconds { get; set; }
     }
 }

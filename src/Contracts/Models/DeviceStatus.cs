@@ -13,5 +13,12 @@
         /// </summary>
         [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
         public DeviceAuthorizationStatus? Authorization { get; set; }
+
+        /// <summary>
+        /// The automatic retries of a failed device (Core 2.6.0). Omitted when <c>null</c>: the device runs, or
+        /// isn't retried.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public DeviceRecoveryStatus? Recovery { get; set; }
     }
 }

@@ -16,6 +16,19 @@ namespace RIoT2.Core
         private static readonly string reportTopic = "riot2/node/{id}/report";
         private static readonly string commandResultTopic = "riot2/node/{id}/command/result";
         private static readonly string nodeStatusTopic = "riot2/node/{id}/status";
+        private static readonly string nodeDevicesTopic = "riot2/node/{id}/devices";
+
+        /// <summary>The command id that restarts a node that advertises <c>node-restart/1</c> (Core 2.6.0).</summary>
+        public static readonly string SystemRestartCommandId = "system.restart";
+
+        /// <summary>The command id that restarts one device, whose id is the value, on a node that advertises <c>device-restart/1</c> (Core 2.6.0).</summary>
+        public static readonly string SystemDeviceRestartCommandId = "system.device.restart";
+
+        /// <summary>The report id of the orchestrator's system state (Core 2.6.0).</summary>
+        public static readonly string SystemStateReportId = "riot2-system-state";
+
+        /// <summary>The node endpoint that lists its recent warnings and errors (Core 2.6.0).</summary>
+        public static readonly string ApiNodeLogsUrl = "/api/node/logs";
 
         /// <summary>The API endpoint template for retrieving a node's configuration.</summary>
         public static readonly string ApiConfigurationUrl = "/api/nodes/{id}/configuration";
@@ -97,6 +110,8 @@ namespace RIoT2.Core
                     return commandResultTopic;
                 case MqttTopic.NodeStatus:
                     return nodeStatusTopic;
+                case MqttTopic.NodeDevices:
+                    return nodeDevicesTopic;
                 default:
                     return "";
             }

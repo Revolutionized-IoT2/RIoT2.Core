@@ -87,6 +87,25 @@ namespace RIoT2.Core.Services
             });
         }
 
+        /// <summary>
+        /// Removes the devices that now run, for example after an automatic retry (Core 2.6.0), from an applied
+        /// configuration's failed devices.
+        /// </summary>
+        public void Recovered(ICollection<string> runningDeviceIds)
+        {
+            bool Runs(FailedDevice device) => runningDeviceIds.Contains(device.Id);
+            lock (_gate)
+            {
+                if (_current.State != NodeConfigurationState.Applied || _current.FailedDevices?.Any(Runs) != true)
+                    return;
+            }
+            Update(status =>
+            {
+                var failed = status.FailedDevices?.Where(d => !Runs(d)).ToList();
+                status.FailedDevices = failed == null || failed.Count == 0 ? null : failed;
+            });
+        }
+
         /// <summary>A new plugin package is installed when the node restarts.</summary>
         public void PendingRestart() => Update(status =>
         {

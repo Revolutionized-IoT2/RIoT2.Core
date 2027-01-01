@@ -23,6 +23,12 @@ namespace RIoT2.Core
 
             /// <summary>The node publishes a <see cref="Models.NodeStatusMessage"/> and skips unchanged configurations (design 7.2).</summary>
             public const string DesiredState = "desired-state/1";
+
+            /// <summary>The node restarts on the <see cref="Constants.SystemRestartCommandId"/> command (Core 2.6.0).</summary>
+            public const string NodeRestart = "node-restart/1";
+
+            /// <summary>The node restarts a device on the <see cref="Constants.SystemDeviceRestartCommandId"/> command (Core 2.6.0).</summary>
+            public const string DeviceRestart = "device-restart/1";
         }
     }
 }

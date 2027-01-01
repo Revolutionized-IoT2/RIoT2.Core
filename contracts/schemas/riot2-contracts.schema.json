@@ -603,6 +603,15 @@
               "type": "null"
             }
           ]
+        },
+        "retryDelaysSeconds": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "integer"
+          }
         }
       },
       "required": [
@@ -671,6 +680,32 @@
         "Boolean"
       ]
     },
+    "DeviceRecoveryStatus": {
+      "title": "DeviceRecoveryStatus",
+      "type": "object",
+      "properties": {
+        "attempt": {
+          "type": "integer"
+        },
+        "maxAttempts": {
+          "type": "integer"
+        },
+        "nextAttemptAt": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "gaveUp": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "attempt",
+        "maxAttempts",
+        "gaveUp"
+      ]
+    },
     "DeviceState": {
       "title": "DeviceState",
       "type": "integer",
@@ -718,6 +753,16 @@
           "anyOf": [
             {
               "$ref": "#/$defs/DeviceAuthorizationStatus"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "recovery": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DeviceRecoveryStatus"
             },
             {
               "type": "null"
@@ -1287,6 +1332,33 @@
         "deviceConfigurations"
       ]
     },
+    "NodeDevicesMessage": {
+      "title": "NodeDevicesMessage",
+      "type": "object",
+      "properties": {
+        "devices": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/DeviceStatus"
+          }
+        },
+        "timeStamp": {
+          "type": "integer"
+        },
+        "contractVersion": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "timeStamp"
+      ]
+    },
     "NodeDocument": {
       "title": "NodeDocument",
       "type": "object",
@@ -1739,6 +1811,55 @@
         "features",
         "loginRequired",
         "realtime"
+      ]
+    },
+    "ServiceLogEntry": {
+      "title": "ServiceLogEntry",
+      "type": "object",
+      "properties": {
+        "timeStamp": {
+          "type": "integer"
+        },
+        "level": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "message": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "exception": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "deviceId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "count": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "timeStamp",
+        "level",
+        "source",
+        "message",
+        "count"
       ]
     },
     "ValueSchema": {

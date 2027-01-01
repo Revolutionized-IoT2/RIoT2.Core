@@ -164,7 +164,7 @@ namespace RIoT2.Core.Services
                     allTriggers.Add(deviceTrigger);
                     if (_deviceService is IAsyncDeviceService asynchronous)
                         _refreshActions[deviceTrigger.Group] = token =>
-                            asynchronous.RefreshReportAsync(device, deviceTrigger.Group, deviceTrigger.Name, token);
+                            scheduledRefreshAsync(asynchronous, device, deviceTrigger, token);
                     else if (device is IAsyncRefreshableReportDevice)
                         // AsyncDeviceBase's synchronous RefreshReport throws (plan M12 step 5): await it instead.
                         _refreshActions[deviceTrigger.Group] = token =>
@@ -209,6 +209,30 @@ namespace RIoT2.Core.Services
             }
             finally { _lifecycle.Release(); }
             await worker.ConfigureAwait(false);
+        }
+
+        private async Task scheduledRefreshAsync(IAsyncDeviceService deviceService, IDevice device, SchedulerTrigger trigger,
+            CancellationToken cancellationToken)
+        {
+            // A failed or stopped device is skipped; DeviceRecoveryService restarts a failed one.
+            if (!deviceService.IsActive(device))
+            {
+                _logger.LogDebug("Skipped the scheduled refresh of device {Device}: it isn't running", device.Configuration?.Name);
+                return;
+            }
+            try
+            {
+                await deviceService.RefreshReportAsync(device, trigger.Group, trigger.Name, cancellationToken).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { }
+            catch (DeviceNotReadyException x)
+            {
+                _logger.LogDebug("Skipped the scheduled refresh of device {Device}: {Reason}", device.Configuration?.Name, x.Message);
+            }
+            catch (Exception x)
+            {
+                _logger.LogError(x, "Scheduled refresh of device {Device} failed", device.Configuration?.Name);
+            }
         }
 
         private async Task refreshAsync(IDevice device, string group, string name, CancellationToken cancellationToken)

@@ -1,0 +1,23 @@
+{
+  "devices": [
+    {
+      "id": "golden-device-timer",
+      "name": "Timer",
+      "message": "",
+      "state": 3
+    },
+    {
+      "id": "golden-device-water",
+      "name": "Water Consumption",
+      "message": "The water meter API didn't answer in time.",
+      "state": 4,
+      "recovery": {
+        "attempt": 5,
+        "maxAttempts": 5,
+        "gaveUp": true
+      }
+    }
+  ],
+  "timeStamp": 1798797600,
+  "contractVersion": 1
+}

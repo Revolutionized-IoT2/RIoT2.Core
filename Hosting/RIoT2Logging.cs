@@ -49,7 +49,9 @@ public static class RIoT2Logging
     {
         ArgumentNullException.ThrowIfNull(builder);
         var options = LoggingOptions.Read(new SettingsReader(builder.Configuration));
-        var serilog = CreateConfiguration(options, service).CreateLogger();
+        var buffer = new LogBuffer();
+        var serilog = CreateConfiguration(options, service).WriteTo.Sink(buffer).CreateLogger();
+        builder.Services.AddSingleton(buffer);
         builder.Logging.ClearProviders();
         // Serilog filters categories; the host's filter only must not drop what Serilog would write.
         builder.Logging.SetMinimumLevel(options.MinimumLevel);
@@ -151,7 +153,7 @@ public static class RIoT2Logging
     // " [CorrelationId=…]" when the event has a LogScope id, otherwise empty.
     private sealed class IdsEnricher : ILogEventEnricher
     {
-        private static readonly string[] Names = [LogScope.CorrelationId, LogScope.MessageId];
+        private static readonly string[] Names = [LogScope.CorrelationId, LogScope.MessageId, LogScope.DeviceId];
 
         public void Enrich(LogEvent logEvent, ILogEventPropertyFactory propertyFactory)
         {

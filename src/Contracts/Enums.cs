@@ -17,7 +17,10 @@
         Report = 4,
         OrchestratorOnline = 5,
         CommandResult = 6,
-        NodeStatus = 7
+        NodeStatus = 7,
+
+        /// <summary>The node's devices and their states (Core 2.6.0), retained.</summary>
+        NodeDevices = 8
     }
 
     public enum FileOrFolder

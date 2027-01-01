@@ -6,6 +6,26 @@ the NuGet package to GitHub Packages. Versions without a tag were only packed lo
 
 ## [Unreleased]
 
+## [2.6.0]
+
+Device recovery (I66): a failed device is restarted after configurable delays, and the node stops trying after the
+last one. Health events, logs and restart (I67). Additive: existing golden files are unchanged.
+
+- Added (`Contracts`): `DeviceStatus.Recovery` (`DeviceRecoveryStatus`: `attempt`, `maxAttempts`, `nextAttemptAt`,
+  `gaveUp`) and `DeviceConfiguration.RetryDelaysSeconds`.
+- Added (`Contracts`): the retained topic `riot2/node/{id}/devices` (`MqttTopic.NodeDevices`, `NodeDevicesMessage`),
+  `ServiceLogEntry`, the node URL `ApiNodeLogsUrl`, the command ids `system.restart` and `system.device.restart`, the
+  report id `riot2-system-state`, the capabilities `node-restart/1` and `device-restart/1`, and `LogScope.DeviceId`.
+- Added (`Node`): `DeviceRecoveryService` (hosted) and `DeviceRecoveryOptions` (default delays 60, 120, 300, 900 and
+  1800 s), and `DeviceServiceBase.RestartDeviceAsync`.
+- Added (`Node`): `DeviceStatusMonitor` and `NodeRestartService`; `NodeMqttService.DeviceStatusSource` publishes the
+  device states, and `RestartHandler` handles the restart commands. A recovered device leaves the status's
+  `failedDevices` (`NodeConfigurationStatus.Recovered`).
+- Added (`Hosting`): `LogBuffer`, the last 200 distinct warnings and errors, registered by `AddRIoT2Logging`.
+- Changed (`Node`): device calls run in a `DeviceId` log scope, which the text log shows.
+- Changed (`Node`): `DeviceSchedulerService` skips the scheduled refresh of a device that isn't running, and logs a
+  failed refresh (it was only caught by Quartz).
+
 ## [2.5.1] - 2026-12-08
 
 - Fixed (`Contracts`): `LenientStringConverter` did not override `ReadAsPropertyName` and `WriteAsPropertyName`, so

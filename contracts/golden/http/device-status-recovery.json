@@ -1,0 +1,25 @@
+[
+  {
+    "id": "golden-device-water",
+    "name": "Water Consumption",
+    "message": "Water meter API returned 503 ServiceUnavailable",
+    "state": 4,
+    "recovery": {
+      "attempt": 1,
+      "maxAttempts": 5,
+      "nextAttemptAt": 1798797600,
+      "gaveUp": false
+    }
+  },
+  {
+    "id": "golden-device-price",
+    "name": "Electricity Price",
+    "message": "ENTSO-E answered 502 Bad Gateway",
+    "state": 4,
+    "recovery": {
+      "attempt": 5,
+      "maxAttempts": 5,
+      "gaveUp": true
+    }
+  }
+]

@@ -1,9 +1,11 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
 using RIoT2.Core.Interfaces;
 using RIoT2.Core.Models;
 using RIoT2.Core.Plugins;
+using RIoT2.Core.Utils;
 
 namespace RIoT2.Core.Services
 {
@@ -11,13 +13,20 @@ namespace RIoT2.Core.Services
     internal sealed class DeviceOperationAdapter : IDisposable
     {
         private readonly IDevice _device;
+        // Each call runs in a scope with the device id, which the work it starts keeps (ExecutionContext).
+        private readonly ILogger? _logger;
         private readonly SemaphoreSlim _gate = new SemaphoreSlim(1, 1);
         private readonly object _sync = new object();
         private CancellationTokenSource _run = new CancellationTokenSource();
         private bool _accepting;
         private bool _owned;
 
-        public DeviceOperationAdapter(IDevice device) => _device = device;
+        public DeviceOperationAdapter(IDevice device, ILogger? logger = null)
+        {
+            _device = device;
+            _logger = logger;
+        }
+
         public bool IsActive { get { lock (_sync) return _accepting && _device.State == DeviceState.Running; } }
 
         public void Cancel()
@@ -36,7 +45,8 @@ namespace RIoT2.Core.Services
             {
                 if (_owned)
                     throw new InvalidOperationException("Stop the device before replacing its configuration.");
-                _device.Initialize(configuration);
+                using (_logger.BeginIdScope(LogScope.DeviceId, configuration.Id))
+                    _device.Initialize(configuration);
             }
             finally { _gate.Release(); }
         }
@@ -46,6 +56,7 @@ namespace RIoT2.Core.Services
             await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
             try
             {
+                using var scope = _logger.BeginIdScope(LogScope.DeviceId, _device.Id);
                 if (_owned)
                 {
                     Cancel();
@@ -81,7 +92,8 @@ namespace RIoT2.Core.Services
             {
                 if (!_owned)
                     return;
-                await DeviceCalls.StopAsync(_device, cancellationToken).ConfigureAwait(false);
+                using (_logger.BeginIdScope(LogScope.DeviceId, _device.Id))
+                    await DeviceCalls.StopAsync(_device, cancellationToken).ConfigureAwait(false);
                 _owned = false;
             }
             finally { _gate.Release(); }
@@ -110,7 +122,8 @@ namespace RIoT2.Core.Services
                     linked.Token.ThrowIfCancellationRequested();
                     if (!IsActive)
                         throw new DeviceNotReadyException("The device is not running.");
-                    await operation(linked.Token).ConfigureAwait(false);
+                    using (_logger.BeginIdScope(LogScope.DeviceId, _device.Id))
+                        await operation(linked.Token).ConfigureAwait(false);
                     linked.Token.ThrowIfCancellationRequested();
                 }
                 finally { _gate.Release(); }

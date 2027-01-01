@@ -42,7 +42,7 @@ dotnet test .\RIoT2.Tests\RIoT2.Tests.Integration\RIoT2.Tests.Integration.csproj
 | `src/Mqtt/` | `RIoT2.Core.Mqtt`: `MqttClient` (and the `RIoT2.Mqtt` meter), `MqttEventArgs`, `LogScope`, and `Configuration/`: `SettingsReader`, `MqttOptions`, `LoggingOptions`, `TelemetryOptions`, `SecurityOptions` |
 | `src/Http/` | `RIoT2.Core.Http`: `Web`, `Security/` (`ApiKeyHandler`, the outbound URL policy) |
 | `src/Devices/` | `RIoT2.Core.Devices`, the plugin SDK: `PluginBase`, `AsyncDeviceBase`, `DeviceBase` (`[Obsolete]` constructors since 2.0.0), device and service interfaces, `PluginHostContract`, `DeviceTemplates` |
-| `src/Node/` | `RIoT2.Core.Node`, the node runtime: `NodeMqttService`, `DeviceServiceBase`, `NodeConfigurationServiceBase`, `PluginPackageInstaller`, `DeviceSchedulerService` (Quartz), `NodeMetrics`, `CorrelationCache` |
+| `src/Node/` | `RIoT2.Core.Node`, the node runtime: `NodeMqttService`, `DeviceServiceBase`, `DeviceRecoveryService` (restarts failed devices), `NodeConfigurationServiceBase`, `PluginPackageInstaller`, `DeviceSchedulerService` (Quartz), `NodeMetrics`, `CorrelationCache` |
 | `src/Devices.Build/` | `RIoT2.Core.Devices.Build`: `build/*.targets` (`RIoT2PluginPack`, after `Publish`), the `PackPlugin` task and `PluginPackager` |
 | `src/Devices.Templates/` | `RIoT2.Core.Devices.Templates`: `templates/riot2-plugin/` (sample device, tests, workflows, docs); the pack stamps the Core version |
 | `Testing/` | `RIoT2.Core.Devices.Testing` (.NET 10): `PluginTestHost`, `PluginConformance`, `DeviceConfigurationBuilder` |

@@ -66,7 +66,9 @@ namespace RIoT2.Core.Schema
             typeof(DeviceAuthorizationStart),
             typeof(DeviceAuthorizationStartResult),
             typeof(DeviceAuthorizationCompletion),
-            typeof(NodeDocument)
+            typeof(NodeDocument),
+            typeof(NodeDevicesMessage),
+            typeof(ServiceLogEntry)
         };
 
         // Written without nulls somewhere: the MQTT messages (Json.SerializeIgnoreNulls) and the
@@ -77,7 +79,8 @@ namespace RIoT2.Core.Schema
             typeof(Report), typeof(Command), typeof(ConfigurationCommand), typeof(NodeOnlineMessage),
             typeof(CommandResult), typeof(NodeStatusMessage), typeof(FailedDevice), typeof(PackageManifest),
             typeof(Variable), typeof(DashboardConfiguration), typeof(DashboardPage), typeof(DashboardComponent),
-            typeof(DashboardElement), typeof(ReportTemplate), typeof(CommandTemplate)
+            typeof(DashboardElement), typeof(ReportTemplate), typeof(CommandTemplate),
+            typeof(NodeDevicesMessage)
         };
 
         /// <summary>Exports the schema of <see cref="RootTypes"/>.</summary>

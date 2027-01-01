@@ -39,8 +39,11 @@ namespace RIoT2.Core.Services
         private string _nodeOnlineTopic = string.Empty;
         private string _commandResultTopic = string.Empty;
         private string _statusTopic = string.Empty;
+        private string _devicesTopic = string.Empty;
         private INodeConfigurationStatusSource? _statusSource;
+        private INodeDeviceStatusSource? _deviceStatus;
         private readonly SemaphoreSlim _statusGate = new SemaphoreSlim(1, 1);
+        private readonly SemaphoreSlim _devicesGate = new SemaphoreSlim(1, 1);
         //private ILogger _logger;
         private ILogger<NodeMqttService> _logger;
         // Created by Start, before any message or command can arrive.
@@ -61,6 +64,12 @@ namespace RIoT2.Core.Services
 
         /// <summary>Reports dropped because the report queue was full.</summary>
         public long DroppedReports => Interlocked.Read(ref _droppedReports);
+
+        /// <summary>The device states to publish on <c>riot2/node/{id}/devices</c> (Core 2.6.0); set before <see cref="Start"/>.</summary>
+        public INodeDeviceStatusSource? DeviceStatusSource { get; set; }
+
+        /// <summary>Handles the restart commands, which the node then advertises (Core 2.6.0); set before <see cref="Start"/>.</summary>
+        public INodeRestartHandler? RestartHandler { get; set; }
 
         public NodeMqttService(INodeConfigurationService configurationService, ICommandService commandService, IReportService reportService, ILogger<NodeMqttService> logger)
             : this(configurationService, commandService, reportService, logger,
@@ -106,6 +115,8 @@ namespace RIoT2.Core.Services
                 _commandResultTopic = _configurationService.Configuration.GetTopic(MqttTopic.CommandResult);
                 _statusTopic = _configurationService.Configuration.GetTopic(MqttTopic.NodeStatus);
                 _statusSource = _configurationService as INodeConfigurationStatusSource;
+                _devicesTopic = _configurationService.Configuration.GetTopic(MqttTopic.NodeDevices);
+                _deviceStatus = DeviceStatusSource;
 
                 // Presence is retained, like the firmware's, so a late subscriber sees it (D1 removed in I16).
                 _client.SetLastWill(_nodeOnlineTopic, Json.Serialize(new NodeOnlineMessage { NodeBaseUrl = "", IsOnline = false }), true);
@@ -124,6 +135,8 @@ namespace RIoT2.Core.Services
                 _reportService.ReportUpdated += _reportService_ReportUpdated;
                 if (_statusSource != null)
                     _statusSource.ConfigurationStatus.Changed += OnStatusChanged;
+                if (_deviceStatus != null)
+                    _deviceStatus.Changed += OnDevicesChanged;
 
                 await _client.Start(new string[] { _commandTopic, _configurationTopic, _orchestratorOnlineTopic });
             }
@@ -185,6 +198,11 @@ namespace RIoT2.Core.Services
                         CountUncorrelated(CommandResultStatus.Rejected);
                     return;
                 }
+                if (correlationId == null && command != null && RestartHandler is INodeRestartHandler restart && IsRestart(command.Id))
+                {
+                    _commands.Add(RestartAsync(restart, command, _shutdown.Token));
+                    return;
+                }
                 if (correlationId != null && !_correlations.TryAdd(correlationId))
                 {
                     AnswerRedelivery(command!);
@@ -193,6 +211,30 @@ namespace RIoT2.Core.Services
                 // Capture the device generation now, without blocking configuration messages behind I/O.
                 _commands.Add(ExecuteCommandAsync(message, correlationId == null ? null : command, _shutdown.Token));
             }
+        }
+
+        private static bool IsRestart(string id) =>
+            id == Constants.SystemRestartCommandId || id == Constants.SystemDeviceRestartCommandId;
+
+        // Published once without a correlationId, so a restart is never delivered again (it would loop).
+        private async Task RestartAsync(INodeRestartHandler restart, Command command, CancellationToken cancellationToken)
+        {
+            await Task.Yield();
+            var outcome = CommandResultStatus.Executed;
+            try
+            {
+                if (command.Id == Constants.SystemRestartCommandId)
+                    await restart.RestartNodeAsync(cancellationToken).ConfigureAwait(false);
+                else
+                    await restart.RestartDeviceAsync(command.Value?.GetValue<string>() ?? "", cancellationToken).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { }
+            catch (Exception x)
+            {
+                outcome = CommandResultStatus.Failed;
+                _logger.LogError(x, "Could not restart ({CommandId})", command.Id);
+            }
+            CountUncorrelated(outcome);
         }
 
         private void AnswerRedelivery(Command command)
@@ -354,6 +396,15 @@ namespace RIoT2.Core.Services
                 message.Capabilities = message.Capabilities ?? new List<string>();
                 if (!message.Capabilities.Contains(Contract.Capabilities.CommandResult))
                     message.Capabilities.Add(Contract.Capabilities.CommandResult);
+                if (RestartHandler != null)
+                {
+                    foreach (var capability in new[] { Contract.Capabilities.NodeRestart, Contract.Capabilities.DeviceRestart })
+                    {
+                        if (!message.Capabilities.Contains(capability))
+                            message.Capabilities.Add(capability);
+                    }
+                }
+                await PublishDevicesAsync().ConfigureAwait(false);
                 if (_statusSource != null)
                 {
                     if (!message.Capabilities.Contains(Contract.Capabilities.DesiredState))
@@ -388,6 +439,34 @@ namespace RIoT2.Core.Services
                 _logger.LogWarning(x, "Could not publish the node configuration status; it is published again on the next connect");
             }
             finally { _statusGate.Release(); }
+        }
+
+        private void OnDevicesChanged()
+        {
+            var source = _deviceStatus;
+            if (source != null && _statusSource != null)
+                _statusSource.ConfigurationStatus.Recovered(source.Current.Devices
+                    .Where(d => d.State == DeviceState.Running && d.Recovery == null).Select(d => d.Id).ToList());
+            _ = PublishDevicesAsync();
+        }
+
+        // Like the status: the retained message is always the latest.
+        private async Task PublishDevicesAsync()
+        {
+            var client = _client;
+            var source = _deviceStatus;
+            if (client == null || source == null)
+                return;
+            await _devicesGate.WaitAsync().ConfigureAwait(false);
+            try
+            {
+                await client.PublishAsync(_devicesTopic, source.Current.ToJson()!, retain: true).ConfigureAwait(false);
+            }
+            catch (Exception x)
+            {
+                _logger.LogWarning(x, "Could not publish the device states; they are published again on the next connect");
+            }
+            finally { _devicesGate.Release(); }
         }
 
         private void _reportService_ReportUpdated(IDevice sender, IReport report)
@@ -458,6 +537,8 @@ namespace RIoT2.Core.Services
             _reportService.ReportUpdated -= _reportService_ReportUpdated;
             if (_statusSource != null)
                 _statusSource.ConfigurationStatus.Changed -= OnStatusChanged;
+            if (_deviceStatus != null)
+                _deviceStatus.Changed -= OnDevicesChanged;
 
             try
             {

@@ -1,0 +1,18 @@
+[
+  {
+    "timeStamp": 1798797600,
+    "level": "warning",
+    "source": "RIoT2.Net.Node",
+    "message": "Could not read the DEFA Power chargers: CloudCharge answered 502 Bad Gateway for the charger state.",
+    "deviceId": "golden-device-defa",
+    "count": 3
+  },
+  {
+    "timeStamp": 1798797660,
+    "level": "error",
+    "source": "RIoT2.Net.Node",
+    "message": "Error starting device golden-device-water",
+    "exception": "Could not load water consumption: Water meter API returned 503 ServiceUnavailable",
+    "count": 1
+  }
+]

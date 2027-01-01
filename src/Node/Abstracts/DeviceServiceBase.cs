@@ -46,7 +46,7 @@ namespace RIoT2.Core.Abstracts
             lock (_runtimes)
             {
                 if (!_runtimes.TryGetValue(device, out var runtime))
-                    _runtimes.Add(device, runtime = new DeviceOperationAdapter(device));
+                    _runtimes.Add(device, runtime = new DeviceOperationAdapter(device, _logger));
                 return runtime;
             }
         }
@@ -330,6 +330,45 @@ namespace RIoT2.Core.Abstracts
             DevicesUpdated?.Invoke(ServiceEvent.Stopped);
             if (errors.Count > 0)
                 throw new AggregateException("Devices did not stop cleanly; configuration was not replaced.", errors);
+        }
+
+        /// <summary>
+        /// Stops a configured device and starts it again with its current configuration, then refreshes it when it has
+        /// a refresh schedule. With <paramref name="onlyIfFailed"/>, a device that is no longer in error is left alone.
+        /// </summary>
+        /// <returns>Whether the device runs; <c>false</c> also for a device without an applied configuration.</returns>
+        public async Task<bool> RestartDeviceAsync(IDevice device, bool onlyIfFailed, CancellationToken cancellationToken)
+        {
+            if (!Devices.Contains(device))
+                throw new ArgumentException("The device is not a registered device.", nameof(device));
+            await _lifecycle.WaitAsync(cancellationToken).ConfigureAwait(false);
+            try
+            {
+                if (AppliedKey(device) == null)
+                    return false;
+                if (onlyIfFailed && device.State != DeviceState.Error)
+                    return IsActive(device);
+
+                var runtime = Runtime(device);
+                await runtime.StopAsync(cancellationToken).ConfigureAwait(false);
+                await runtime.StartAsync(cancellationToken).ConfigureAwait(false);
+                // A failed scheduled refresh is a common cause, so the restart must pass one too.
+                if (device is IRefreshableReportDevice && DeviceSchedulerService.RefreshTrigger(device.Configuration) != null)
+                    await runtime.RefreshAsync(device.Configuration.Id, device.Configuration.Id, cancellationToken).ConfigureAwait(false);
+
+                var running = device.State == DeviceState.Running;
+                if (running)
+                    DevicesUpdated?.Invoke(ServiceEvent.Started);
+                return running;
+            }
+            finally { _lifecycle.Release(); }
+        }
+
+        // The configuration the device was last initialized with; null when it has none.
+        internal string? AppliedKey(IDevice device)
+        {
+            lock (_applied)
+                return _applied.TryGetValue(device, out var key) ? key : null;
         }
 
         public Task ExecuteCommandAsync(string commandId, string value, CancellationToken cancellationToken)
